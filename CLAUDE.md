@@ -37,6 +37,11 @@ enrichment. Seven crates under `crates/` — see README.md.
 ## Work plan
 
 ### Done
+- 2026-12-29 — #55 README claims with no run: Performance now from node run
+  ad5d544d14; the unrecorded upstream comparison and its SVGs removed; deck
+  aligned (#56, closes by the nightly sweep). Verified: sc-build-a97047d30b on
+  becb06c (check-stubs, 127 tests, clippy -D warnings); the sweep's patterns
+  find 0 claims in both files (were 6 and 4). Docs only, no golden.
 - 2026-11-25 — #43 root `has_filesystem` true (as upstream's raw handler);
   v2.0 stats `filesystem` = the sample's v1 list, v2.1 only with exactly one
   filesystem (upstream's conversions). Verified: sc-build-6474a66617 on
@@ -315,9 +320,6 @@ enrichment. Seven crates under `crates/` — see README.md.
   the README table. Gaps filed as #9, #10, #11 (and #4 already open).
 
 ### In progress
-- 2026-12-29 — #55 README claims with no run: performance table now from node
-  run ad5d544d14, the unrecorded upstream comparison and its SVGs removed,
-  deck aligned (#56). Docs only, no golden. Next: one sc-build, close #55.
 - 2026-11-25 — #19 suites over https + bearer (the golden runs TLS +
   review auth since stormcos#143): `CadAuth` in `test/src/env.rs` (SA token
   and `ca.crt` by default; `CADVISOR_TEST_SCHEME`/`_CA`/`_TOKEN_FILE`),
