@@ -24,17 +24,16 @@ v0.1.0 · github.com/glennswest/cadvisor
 
 Prometheus dashboards, alerts and tools already speak **cAdvisor**: its
 `/metrics` families and its `/api/v1.x` / `/api/v2.x` REST API. stormcos nodes
-run each service as one static binary in a golden under `stormd`, and upstream
-cAdvisor is a 46 MB Go binary.
+run each service as one static binary in a golden under `stormd`.
 
 **cadvisor-rs is a Rust reimplementation that is wire-compatible with
 cadvisor v0.49.2.** It reads cgroup v2, procfs and sysfs. It serves the same
 metric names, labels and JSON, and it adds container names, images and labels
-from containerd or CRI-O. The release binary is 6.2 MB (glibc build); on
-stormcos it ships as a static musl binary in a golden under `stormd`.
+from containerd or CRI-O. On stormcos it ships as a static musl binary in a
+golden under `stormd`.
 
-cgroup v2 only, Linux only. On any other OS the binary prints a message and
-exits 1 (`crates/cadvisor/src/main.rs`).
+It needs Linux with cgroup v2, and refuses to start without
+`cgroup.controllers` in `/sys/fs/cgroup`.
 
 ---
 
@@ -129,19 +128,17 @@ hosts, 2026-07-16).
 
 ---
 
-## Measured against upstream
+## Measured on a node
 
-Same Fedora 43 host, 60 busybox containers (~130 cgroups), default flags,
-release build, 2026-07-16:
+The `long` suite at 777fc33 on pvetest1 (a pve VM), 2026-11-13: test run
+ad5d544d14, 454 waves of 4–8 workload containers, the golden's musl binary.
 
-| | cadvisor v0.49.2 | cadvisor-rs | |
+| | Lowest | Median | Highest |
 |---|---|---|---|
-| Resident memory | 62.6 MB | **36.3 MB** | 1.7× smaller |
-| `/metrics` scrape (avg of 10) | 5.9 ms | **0.84 ms** | 7.0× faster |
-| CPU (30s incl. scrapes) | 5.5 % | **1.4 %** | 3.9× less |
-| Binary | 46 MB | **6.2 MB** | 7.4× smaller |
-
-Glibc build. Not yet re-measured for the musl golden.
+| Resident memory | 63.1 MiB | 65.9 MiB | 66.4 MiB |
+| `/metrics` scrape (mean of a wave's six) | 7 ms | 7 ms | 9 ms |
+| New container found (slowest of a wave) | 2 ms | 7 ms | 1521 ms |
+| Open file descriptors | 13 | 13 | 14 |
 
 ---
 

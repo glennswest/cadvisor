@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### 2026-12-29
+- **docs:** #55 (and the same table in the deck, #56): README claims name the run behind them. The 2026-07-16 side-by-side with upstream (memory, scrape, CPU, binary size) had no recorded run, so it is gone, with its two charts (`docs/perf-*.svg`). Performance now gives the `long` node run ad5d544d14's own numbers. The Linux / cgroup v2 requirement names its test and build; the statement about running on another OS is out, because no run covers it. Also removed: a README paragraph saying the suites talk plain HTTP (they use https and a bearer since 939adc0, #19).
+
 ### 2026-11-25
 - **fix:** #19: the test suites reach cadvisor as the golden serves it since stormcos#143: https, the certificate verified against the Job's ServiceAccount `ca.crt` (the node CA), and the ServiceAccount token as the bearer. `CADVISOR_TEST_SCHEME`, `CADVISOR_TEST_CA` and `CADVISOR_TEST_TOKEN_FILE` (`none` for no bearer) override them, and a bad value is a could-not-run that names it. A `401` or `403` fails with the reason: no bearer, a bearer cadvisor refuses, or a ServiceAccount without `get nodes/metrics`. The event stream sends the bearer too. A TLS failure prints its cause. New medium test `auth`: with a bearer, an anonymous `/metrics` and REST call answer `401` and the health paths `200`. The harness runs the real binary with TLS and `--bearer-token-file`: short and medium over https, short over plain http, short with no bearer, and a certificate from another CA. A node run also needs the run's ServiceAccount bound to `stormcos:node-metrics`, which `test/requires.toml` cannot grant yet (stormcentral#1786). `test/cadvisor-test.yaml` shows the binding for a run by hand.
 

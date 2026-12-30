@@ -5,8 +5,12 @@ Rust. It reads the cgroup v2 hierarchy, procfs and sysfs. It serves the same
 Prometheus `/metrics` output and the same REST API as upstream
 **cadvisor v0.49.2**: `/api/v1.0`–`v1.3` and `/api/v2.0`–`v2.1`. When
 containerd or CRI-O is present it adds container names, images and labels from
-the runtime. It supports cgroup v2 only and runs on Linux only: on any other OS
-the binary prints a message and exits 1.
+the runtime.
+
+It needs Linux with cgroup v2. If `/sys/fs/cgroup` has no `cgroup.controllers`
+it refuses to start (test `a_root_without_cgroup_controllers_is_refused`,
+passed in sc-build-6474a66617 at 039510f). cgroup v1 is not read, and the
+readers and the server are compiled for Linux only.
 
 On stormcos nodes it ships as a **golden** under `stormd` on port **9096** (see
 [How it ships](#how-it-ships)). Elsewhere it is an RPM/DEB with a systemd unit
@@ -488,11 +492,8 @@ cadvisor's container had no cgroup2 tree. stormcos#520 (closed) fixed that by
 binding the host's `/sys/fs/cgroup` read-only. `long` (480 min budget) runs only on
 a pve VM in the night window. It passed at 777fc33 on pvetest1 (`ad5d544d14`,
 2026-11-13): 454 waves of 4–8 containers, 456 pass, 0 fail (`vm-waves`
-skipped). cadvisor's RSS stayed at 63–66 MB with 13–14 fds, scrapes took at
+skipped). cadvisor's RSS stayed at 63–66 MiB with 13–14 fds, scrapes took at
 most 9 ms, and discovery took at most 1.5 s. No trend in slowdown or residue.
-
-The suites talk plain HTTP and send no token. Once the golden turns on TLS
-and auth (stormcos#143), they have to speak https with a token (#19).
 
 ## Crates
 
@@ -509,20 +510,16 @@ and auth (stormcos#143), they have to speak https with a token (#19).
 
 ## Performance
 
-Measured side by side against cadvisor v0.49.2 on 2026-07-16: same Fedora 43
-host, 60 busybox containers (~130 cgroups), default flags, release build.
+Measured on a stormcos node, a pve VM (pvetest1), by the `long` suite at
+777fc33 on 2026-11-13: test run ad5d544d14, 454 waves of 4–8 workload
+containers over one night, with the static musl binary of the golden.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/perf-dark.svg">
-  <img alt="Paired bar chart: cadvisor-rs vs cadvisor v0.49.2. Resident memory 36.3 MB vs 62.6 MB (1.7x smaller); /metrics scrape 0.84 ms vs 5.9 ms (7x faster); CPU 1.4% vs 5.5% (3.9x less); binary 6.2 MB vs 46 MB (7.4x smaller). Lower is better." src="docs/perf-light.svg">
-</picture>
-
-| | cadvisor v0.49.2 | cadvisor-rs | |
+| | Lowest | Median | Highest |
 |---|---|---|---|
-| Resident memory | 62.6 MB | **36.3 MB** | 1.7× smaller |
-| /metrics scrape (avg of 10) | 5.9 ms | **0.84 ms** | 7.0× faster |
-| CPU (30s window incl. scrapes) | 5.5 % | **1.4 %** | 3.9× less |
-| Binary size | 46 MB | **6.2 MB** | 7.4× smaller |
+| Resident memory | 63.1 MiB | 65.9 MiB | 66.4 MiB |
+| `/metrics` scrape (mean of a wave's six) | 7 ms | 7 ms | 9 ms |
+| New container found after it runs (slowest of a wave) | 2 ms | 7 ms | 1521 ms |
+| Open file descriptors | 13 | 13 | 14 |
 
-These numbers are from the glibc release build of 2026-07-16. They were not
-re-measured for the musl golden build.
+`stormcentral test show ad5d544d14` prints every wave. There is no comparison
+with upstream here, because no recorded run measures the two side by side.

@@ -315,6 +315,9 @@ enrichment. Seven crates under `crates/` — see README.md.
   the README table. Gaps filed as #9, #10, #11 (and #4 already open).
 
 ### In progress
+- 2026-12-29 — #55 README claims with no run: performance table now from node
+  run ad5d544d14, the unrecorded upstream comparison and its SVGs removed,
+  deck aligned (#56). Docs only, no golden. Next: one sc-build, close #55.
 - 2026-11-25 — #19 suites over https + bearer (the golden runs TLS +
   review auth since stormcos#143): `CadAuth` in `test/src/env.rs` (SA token
   and `ca.crt` by default; `CADVISOR_TEST_SCHEME`/`_CA`/`_TOKEN_FILE`),
