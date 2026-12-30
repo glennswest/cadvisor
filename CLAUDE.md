@@ -320,6 +320,8 @@ enrichment. Seven crates under `crates/` — see README.md.
   the README table. Gaps filed as #9, #10, #11 (and #4 already open).
 
 ### In progress
+- 2026-12-29 — #56 deck claims: numbers replaced in becb06c (#55); slide-fit
+  check added. Next: `sc-build deploy/check-slides.sh`, fix overflow, close.
 - 2026-11-25 — #19 suites over https + bearer (the golden runs TLS +
   review auth since stormcos#143): `CadAuth` in `test/src/env.rs` (SA token
   and `ca.crt` by default; `CADVISOR_TEST_SCHEME`/`_CA`/`_TOKEN_FILE`),

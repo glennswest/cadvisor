@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### 2026-12-29
+- **chore:** #56: `deploy/check-slides.sh` and `deploy/slide-fit.mjs` (copied from stormcentral, #77) render the deck and fail if a slide overflows the 16:9 frame.
 - **docs:** #55 (and the same table in the deck, #56): README claims name the run behind them. The 2026-07-16 side-by-side with upstream (memory, scrape, CPU, binary size) had no recorded run, so it is gone, with its two charts (`docs/perf-*.svg`). Performance now gives the `long` node run ad5d544d14's own numbers. The Linux / cgroup v2 requirement names its test and build; the statement about running on another OS is out, because no run covers it. Also removed: a README paragraph saying the suites talk plain HTTP (they use https and a bearer since 939adc0, #19).
 
 ### 2026-11-25

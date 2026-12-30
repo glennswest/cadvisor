@@ -17,7 +17,8 @@ On stormcos nodes it ships as a **golden** under `stormd` on port **9096** (see
 on upstream's default port 8080.
 
 A slide deck on its purpose and functionality is in
-[`docs/presentation.md`](docs/presentation.md) (Marp: `npx @marp-team/marp-cli docs/presentation.md`).
+[`docs/presentation.md`](docs/presentation.md) (Marp: `npx @marp-team/marp-cli docs/presentation.md`). After changing it, run
+`sc-build deploy/check-slides.sh`: it fails if a slide overflows its frame.
 
 ## What it does today
 
